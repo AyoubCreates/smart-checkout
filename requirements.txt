@@ -1,0 +1,4 @@
+ultralytics==8.4.233
+gradio>=5
+opencv-python-headless
+pytest
