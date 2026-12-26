@@ -1,0 +1,242 @@
+class,price_eur
+achichuk,1.90
+airan-katyk,2.50
+almond,1.90
+apple,1.90
+apricot,1.90
+artichoke,1.90
+arugula,1.90
+asip,1.90
+asparagus,1.90
+avocado,1.90
+bacon,8.90
+baklava,3.20
+banana,1.20
+basil,0.50
+bauyrsak,1.20
+bean soup,4.90
+beans,3.90
+beef shashlyk,8.90
+beef shashlyk-v,8.90
+beer,2.50
+beet,1.90
+bell pepper,1.90
+beshbarmak,8.90
+beverages,2.50
+black olives,1.90
+blackberry,1.90
+blueberry,1.90
+boiled chicken,0.50
+boiled eggs,0.50
+boiled meat,0.50
+borsch,4.90
+bread,1.20
+brizol,8.90
+broccoli,1.90
+buckwheat,3.90
+butter,0.50
+cabbage,1.90
+cakes,3.20
+carrot,1.90
+cashew,1.90
+casserole with meat and vegetables,3.90
+cauliflower,1.90
+caviar,8.90
+celery,1.90
+cereal based cooked food,3.90
+chak-chak,3.20
+cheburek,8.90
+cheese,1.90
+cheese souce,0.50
+cherry,1.90
+chestnuts,1.90
+chicken shashlyk,8.90
+chicken shashlyk-v,8.90
+chickpeas,3.90
+chili pepper,1.90
+chips,1.90
+chocolate,3.20
+chocolate paste,0.50
+cinnabons,3.20
+coffee,2.50
+condensed milk,0.50
+cooked eggplant,3.90
+cooked food based on meat,3.90
+cooked food meat with vegetables,3.90
+cooked tomatoes,3.90
+cooked zucchini,3.90
+cookies,3.20
+corn,1.90
+corn flakes,3.20
+crepe,3.20
+crepe w filling,3.20
+croissant,3.20
+croissant sandwich,3.20
+cucumber,1.90
+cutlet,8.90
+dates,1.90
+desserts,3.20
+dill,0.50
+doner-lavash,1.20
+doner-nan,1.20
+dragon fruit,1.90
+dried fruits,1.90
+egg product,8.90
+eggplant,1.90
+figs,1.90
+fish,8.90
+french fries,3.90
+fried cheese,1.90
+fried chicken,8.90
+fried eggs,8.90
+fried fish,8.90
+fried meat,8.90
+fruits,1.90
+garlic,0.50
+granola,3.20
+grapefruit,1.90
+grapes,1.90
+green beans,3.90
+green olives,1.90
+hachapuri,8.90
+hamburger,8.90
+hazelnut,1.90
+herbs,0.50
+hinkali,8.90
+honey,0.50
+hot dog,8.90
+hummus,3.90
+hvorost,3.20
+ice-cream,3.20
+irimshik,1.90
+jam,0.50
+juice,2.50
+karta,8.90
+kattama-nan,1.20
+kazy-karta,8.90
+ketchup,0.50
+kiwi,1.90
+kurt,1.90
+kuyrdak,8.90
+kymyz-kymyran,2.50
+lagman-fried,8.90
+lagman-w-soup,4.90
+lavash,1.20
+legumes,3.90
+lemon,1.90
+lime,1.90
+mandarin,1.90
+mango,1.90
+manty,8.90
+mashed potato,3.90
+mayonnaise,0.50
+meat based soup,4.90
+meat product,8.90
+melon,1.90
+milk,2.50
+minced meat shashlyk,8.90
+mint,0.50
+mixed berries,1.90
+mixed nuts,1.90
+muffin,3.20
+mushrooms,1.90
+naryn,1.90
+nauryz-kozhe,1.90
+noodles soup,4.90
+nuggets,8.90
+oil,0.50
+okra,1.90
+okroshka,4.90
+olivie,3.90
+onion,1.90
+onion rings,1.90
+orama,1.90
+orange,1.90
+pancakes,3.20
+parsley,0.50
+pasta,3.90
+pastry,3.20
+peach,1.90
+peanut,1.90
+pear,1.90
+peas,1.90
+pecan,1.90
+persimmon,1.90
+pickled cabbage,1.90
+pickled cucumber,1.90
+pickled ginger,0.50
+pickled squash,1.90
+pie,3.20
+pineapple,1.90
+pistachio,1.90
+pizza,8.90
+plov,8.90
+plum,1.90
+pomegranate,1.90
+porridge,3.20
+potatoes,1.90
+pumpkin,1.90
+pumpkin seeds,1.90
+quince,1.90
+radish,1.90
+raspberry,1.90
+redcurrant,1.90
+ribs,8.90
+rice,3.90
+rosemary,0.50
+salad fresh,3.90
+salad leaves,3.90
+salad with fried meat veggie,3.90
+salad with sauce,3.90
+samsa,8.90
+sandwich,1.90
+sausages,8.90
+scallion,0.50
+seafood,8.90
+seafood soup,4.90
+sheep-head,8.90
+shelpek,1.20
+shorpa,4.90
+shorpa chicken,4.90
+smetana,0.50
+smoked fish,8.90
+snacks,1.90
+snacks bread,1.20
+soda,2.50
+souces,0.50
+soup-plain,4.90
+soy product,1.90
+soy souce,0.50
+spinach,1.90
+spirits,2.50
+strawberry,1.90
+sugar,0.50
+sushi,8.90
+sushi fish,8.90
+sushi nori,8.90
+sushki,3.20
+suzbe,1.90
+sweet potatoes,1.90
+sweets,3.20
+syrniki,3.20
+taba-nan,1.20
+talkan-zhent,1.90
+tartar,8.90
+tea,1.20
+tomato,1.90
+tomato souce,0.50
+tomato-cucumber-salad,3.90
+tushpara-fried,8.90
+tushpara-w-soup,4.90
+tushpara-wo-soup,4.90
+vareniki,8.90
+vegetable based cooked food,3.90
+vegetable soup,4.90
+waffles,3.20
+walnut,1.90
+wasabi,0.50
+water,1.00
+watermelon,1.90
+wine,2.50
+wings,8.90
+zucchini,1.90

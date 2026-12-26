@@ -1,0 +1,77 @@
+"""Smart Checkout demo: photograph a tray, get an itemised bill.
+
+Run locally:  python app/app.py
+Weights:      app/weights/best.pt (YOLOv8s fine-tuned on GFSD, see README)
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import gradio as gr
+from ultralytics import YOLO
+
+from checkout import Detection, build_receipt, load_menu
+
+WEIGHTS = Path(os.environ.get("VISIOLAB_WEIGHTS", Path(__file__).with_name("weights") / "best.pt"))
+
+model = YOLO(str(WEIGHTS))
+menu = load_menu()
+missing = sorted(set(model.names.values()) - set(menu))
+if missing:
+    print(f"Warning: {len(missing)} model classes have no price: {missing[:5]}")
+
+
+def checkout(image, confidence: float, review_below: float):
+    if image is None:
+        return None, [], "Upload a photo of a tray or a plate."
+
+    result = model.predict(image, conf=confidence, iou=0.5, imgsz=640, verbose=False)[0]
+    detections = [
+        Detection(label=model.names[int(c)], confidence=float(p))
+        for c, p in zip(result.boxes.cls.tolist(), result.boxes.conf.tolist())
+    ]
+    receipt = build_receipt(detections, menu, review_below=review_below)
+
+    annotated = result.plot(line_width=2)[:, :, ::-1]  # BGR to RGB
+    rows = [
+        [line.item, line.quantity, f"{line.unit_price:.2f}", f"{line.subtotal:.2f}",
+         f"{line.lowest_confidence:.2f}", "check" if line.needs_review else ""]
+        for line in receipt.lines
+    ]
+    speed = result.speed["inference"]
+    summary = f"**Total: EUR {receipt.total:.2f}**  ·  {len(detections)} items detected in {speed:.0f} ms"
+    if receipt.needs_review:
+        summary += "\n\nSome items are uncertain. A staff member would confirm them before payment."
+    if receipt.unpriced:
+        summary += f"\n\nNot on the menu (not charged): {', '.join(receipt.unpriced)}"
+    if not detections:
+        summary = "No food recognised. Try a closer photo taken from above, or lower the confidence."
+    return annotated, rows, summary
+
+
+with gr.Blocks(title="VisioLab Smart Checkout demo") as demo:
+    gr.Markdown(
+        "# Smart Checkout demo\n"
+        "Photograph a tray from above. A YOLOv8s model trained on 241 food classes finds each item "
+        "and builds the bill. Prices are demo values. Best on dishes like those in the training data "
+        "(Central Asian and international canteen food)."
+    )
+    with gr.Row():
+        with gr.Column():
+            image_in = gr.Image(type="numpy", label="Tray photo")
+            confidence = gr.Slider(0.1, 0.9, value=0.35, step=0.05, label="Detection confidence")
+            review = gr.Slider(0.3, 0.9, value=0.5, step=0.05, label="Ask staff to check items below")
+            run = gr.Button("Scan tray", variant="primary")
+        with gr.Column():
+            image_out = gr.Image(label="Detected items")
+            bill = gr.Dataframe(
+                headers=["Item", "Qty", "Unit EUR", "Subtotal EUR", "Confidence", "Review"],
+                label="Bill", interactive=False,
+            )
+            summary = gr.Markdown()
+    run.click(checkout, [image_in, confidence, review], [image_out, bill, summary])
+
+if __name__ == "__main__":
+    demo.launch()
