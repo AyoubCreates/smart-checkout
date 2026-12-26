@@ -1,5 +1,7 @@
 # Smart Checkout: food detection for canteen self-checkout
 
+**Live demo: [huggingface.co/spaces/AyoubX123X/smart-checkout](https://huggingface.co/spaces/AyoubX123X/smart-checkout)**
+
 Photograph a tray, get an itemised bill. A YOLOv8s detector fine-tuned on 241 food classes finds every item on the tray, and a small checkout layer turns the detections into a priced receipt. Items the model is unsure about are flagged for a staff check instead of being charged blindly.
 
 I built this as a portfolio project to show the full path from a large dataset to a working demo: training on a free GPU, diagnosing a weak first result, a controlled experiment that fixed it, honest evaluation on a held-out test split, and an application on top.
