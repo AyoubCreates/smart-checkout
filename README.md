@@ -60,13 +60,13 @@ Design choices that matter for a real self-checkout:
 - **Uncertain items are flagged, not charged silently.** Any item detected below the review threshold (default 0.5) is marked for a staff check.
 - **Unknown items are never charged.** A class missing from the menu is listed separately.
 - **The receipt logic is independent of the model**, so it is tested without a GPU and the detector can be swapped.
+- **Quantity means portions, not pieces.** GFSD labels a plate of dumplings as one `manty` box, so the bill counts one portion. A canteen sells portions, so this matches how it charges.
 
 Run it locally:
 
 ```bash
 pip install -r requirements.txt
-# put the trained weights at app/weights/best.pt (see Releases)
-python app/app.py
+python app/app.py   # downloads the trained weights from the v1.0 release on first run
 pytest -q
 ```
 
