@@ -1,12 +1,13 @@
 """Smart Checkout demo: photograph a tray, get an itemised bill.
 
 Run locally:  python app/app.py
-Weights:      app/weights/best.pt (YOLOv8s fine-tuned on GFSD, see README)
+Weights:      app/weights/best.pt, downloaded from the GitHub release on first run
 """
 
 from __future__ import annotations
 
 import os
+import urllib.request
 from pathlib import Path
 
 import gradio as gr
@@ -15,6 +16,15 @@ from ultralytics import YOLO
 from checkout import Detection, build_receipt, load_menu
 
 WEIGHTS = Path(os.environ.get("VISIOLAB_WEIGHTS", Path(__file__).with_name("weights") / "best.pt"))
+WEIGHTS_URL = os.environ.get(
+    "VISIOLAB_WEIGHTS_URL",
+    "https://github.com/AyoubCreates/smart-checkout/releases/download/v1.0/gfsd_yolov8s_sgd.pt",
+)
+
+if not WEIGHTS.exists():
+    print(f"Downloading weights from {WEIGHTS_URL}")
+    WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
+    urllib.request.urlretrieve(WEIGHTS_URL, WEIGHTS)
 
 model = YOLO(str(WEIGHTS))
 menu = load_menu()
@@ -27,7 +37,8 @@ def checkout(image, confidence: float, review_below: float):
     if image is None:
         return None, [], "Upload a photo of a tray or a plate."
 
-    result = model.predict(image, conf=confidence, iou=0.5, imgsz=640, verbose=False)[0]
+    bgr = image[:, :, ::-1]  # Gradio gives RGB; Ultralytics expects BGR for NumPy arrays
+    result = model.predict(bgr, conf=confidence, iou=0.5, imgsz=640, verbose=False)[0]
     detections = [
         Detection(label=model.names[int(c)], confidence=float(p))
         for c, p in zip(result.boxes.cls.tolist(), result.boxes.conf.tolist())
