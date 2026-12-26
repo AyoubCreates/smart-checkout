@@ -33,26 +33,39 @@ if missing:
     print(f"Warning: {len(missing)} model classes have no price: {missing[:5]}")
 
 
-def checkout(image, confidence: float, review_below: float):
+try:
+    import spaces
+
+    @spaces.GPU
+    def _gpu_placeholder():
+        """ZeroGPU Spaces need one GPU function at startup. It is never called:
+        inference runs on the CPU (about 0.2 s per photo), so visitors never hit a GPU quota."""
+except ImportError:
+    pass
+
+# CPU by default: about 0.2 s per photo, and no GPU quota on the hosted demo.
+DEVICE = os.environ.get("SMART_CHECKOUT_DEVICE", "cpu")
+
+def checkout(image, confidence: float, review_below: float, mode: str = "Per portion"):
     if image is None:
         return None, [], "Upload a photo of a tray or a plate."
 
     bgr = image[:, :, ::-1]  # Gradio gives RGB; Ultralytics expects BGR for NumPy arrays
-    result = model.predict(bgr, conf=confidence, iou=0.5, imgsz=640, verbose=False)[0]
+    result = model.predict(bgr, conf=confidence, iou=0.5, imgsz=640, device=DEVICE, verbose=False)[0]
     detections = [
         Detection(label=model.names[int(c)], confidence=float(p))
         for c, p in zip(result.boxes.cls.tolist(), result.boxes.conf.tolist())
     ]
-    receipt = build_receipt(detections, menu, review_below=review_below)
+    receipt = build_receipt(detections, menu, review_below=review_below, per_piece=(mode == "Per piece"))
 
     annotated = result.plot(line_width=2)[:, :, ::-1]  # BGR to RGB
     rows = [
-        [line.item, line.quantity, f"{line.unit_price:.2f}", f"{line.subtotal:.2f}",
+        [line.item, line.quantity, line.pieces, f"{line.unit_price:.2f}", f"{line.subtotal:.2f}",
          f"{line.lowest_confidence:.2f}", "check" if line.needs_review else ""]
         for line in receipt.lines
     ]
     speed = result.speed["inference"]
-    summary = f"**Total: EUR {receipt.total:.2f}**  ·  {len(detections)} items detected in {speed:.0f} ms"
+    summary = f"**Total: EUR {receipt.total:.2f}**  ·  {len(detections)} pieces detected in {speed:.0f} ms"
     if receipt.needs_review:
         summary += "\n\nSome items are uncertain. A staff member would confirm them before payment."
     if receipt.unpriced:
@@ -74,15 +87,20 @@ with gr.Blocks(title="Smart Checkout demo") as demo:
             image_in = gr.Image(type="numpy", label="Tray photo")
             confidence = gr.Slider(0.1, 0.9, value=0.35, step=0.05, label="Detection confidence")
             review = gr.Slider(0.3, 0.9, value=0.5, step=0.05, label="Ask staff to check items below")
+            mode = gr.Radio(["Per portion", "Per piece"], value="Per portion", label="Billing",
+                            info="Per portion bills each item once per tray; per piece bills every detected piece.")
             run = gr.Button("Scan tray", variant="primary")
         with gr.Column():
             image_out = gr.Image(label="Detected items")
             bill = gr.Dataframe(
-                headers=["Item", "Qty", "Unit EUR", "Subtotal EUR", "Confidence", "Review"],
+                headers=["Item", "Qty billed", "Pieces seen", "Unit EUR", "Subtotal EUR", "Confidence", "Review"],
                 label="Bill", interactive=False,
             )
             summary = gr.Markdown()
-    run.click(checkout, [image_in, confidence, review], [image_out, bill, summary])
+    examples = [str(p) for p in sorted(Path(__file__).parent.glob("tray_*.jpg"))]
+    if examples:
+        gr.Examples(examples=examples, inputs=image_in, label="Try a canteen plate (Nutrition5k test photos, never seen in training)")
+    run.click(checkout, [image_in, confidence, review, mode], [image_out, bill, summary])
 
 if __name__ == "__main__":
     demo.launch()

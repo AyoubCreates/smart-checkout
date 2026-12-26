@@ -23,6 +23,7 @@ class Detection:
 class ReceiptLine:
     item: str
     quantity: int
+    pieces: int
     unit_price: float
     subtotal: float
     lowest_confidence: float
@@ -49,8 +50,15 @@ def build_receipt(
     detections: list[Detection],
     menu: dict[str, float],
     review_below: float = 0.5,
+    per_piece: bool = False,
 ) -> Receipt:
     """Group detections by item and price them.
+
+    By default each item is billed once per tray ("per portion"): five cherry tomatoes
+    or two strips of bacon on one plate are one portion, not five or two. The number of
+    detected pieces is still reported. With `per_piece=True` every detection is billed,
+    for items sold by the piece (bottles, bread rolls). The known limit of the default:
+    two real portions of the same dish on one tray are billed once.
 
     An item is flagged for staff review when any of its detections is below
     `review_below`, the way a real self-checkout asks before charging an unsure item.
@@ -66,13 +74,15 @@ def build_receipt(
 
     lines = []
     for item, confidences in sorted(grouped.items()):
-        quantity = len(confidences)
+        pieces = len(confidences)
+        quantity = pieces if per_piece else 1
         unit_price = menu[item]
         lowest = min(confidences)
         lines.append(
             ReceiptLine(
                 item=item,
                 quantity=quantity,
+                pieces=pieces,
                 unit_price=unit_price,
                 subtotal=round(quantity * unit_price, 2),
                 lowest_confidence=round(lowest, 2),
