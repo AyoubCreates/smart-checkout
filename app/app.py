@@ -15,9 +15,9 @@ from ultralytics import YOLO
 
 from checkout import Detection, build_receipt, load_menu
 
-WEIGHTS = Path(os.environ.get("VISIOLAB_WEIGHTS", Path(__file__).with_name("weights") / "best.pt"))
+WEIGHTS = Path(os.environ.get("SMART_CHECKOUT_WEIGHTS", Path(__file__).with_name("weights") / "best.pt"))
 WEIGHTS_URL = os.environ.get(
-    "VISIOLAB_WEIGHTS_URL",
+    "SMART_CHECKOUT_WEIGHTS_URL",
     "https://github.com/AyoubCreates/smart-checkout/releases/download/v1.0/gfsd_yolov8s_sgd.pt",
 )
 
@@ -62,7 +62,7 @@ def checkout(image, confidence: float, review_below: float):
     return annotated, rows, summary
 
 
-with gr.Blocks(title="VisioLab Smart Checkout demo") as demo:
+with gr.Blocks(title="Smart Checkout demo") as demo:
     gr.Markdown(
         "# Smart Checkout demo\n"
         "Photograph a tray from above. A YOLOv8s model trained on 241 food classes finds each item "
