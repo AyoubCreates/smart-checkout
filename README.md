@@ -62,7 +62,7 @@ Design choices that matter for a real self-checkout:
 - **Uncertain items are flagged, not charged silently.** Any item detected below the review threshold (default 0.5) is marked for a staff check.
 - **Unknown items are never charged.** A class missing from the menu is listed separately.
 - **The receipt logic is independent of the model**, so it is tested without a GPU and the detector can be swapped.
-- **Quantity means portions, not pieces.** GFSD labels a plate of dumplings as one `manty` box, so the bill counts one portion. A canteen sells portions, so this matches how it charges.
+- **Billing is per portion by default.** Each item is billed once per tray, however many pieces the model finds: five cherry tomatoes on a plate are one side of tomatoes, not five. The bill still shows the pieces seen. A *Per piece* switch bills every detection, for items sold by the piece such as bottles or bread rolls. Limit: two real portions of the same dish on one tray are billed once, so a cashier, or the per piece mode, has to catch that case. On the three demo plates the per portion totals are EUR 24.40, 5.70 and 12.70 (per piece: 33.90, 15.20, 27.30).
 
 Run it locally:
 
@@ -92,6 +92,7 @@ Reproduce: `python scripts/train.py --data path/to/ggcd.yaml --optimizer SGD`, o
 ## Data and licences
 
 - Dataset: GFSD, the [Global Gastronomic Culinary Dataset](https://huggingface.co/datasets/issai/Global_Gastronomic_Culinary_Dataset), from the Institute of Smart Systems and Artificial Intelligence (ISSAI), Nazarbayev University. Licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The images are not included in this repository.
+- Demo example photos: The three example plates in the demo come from the GFSD test split, so the model never saw them during training. They are originally from [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) (Thames et al., CVPR 2021, Google Research): plates photographed in Google cafeterias, which Google releases "under the Creative Commons V4.0 license" (listed as CC BY 4.0 on dataset mirrors).
   - Karabay, A., Varol, H. A., and Chan, M. Y. (2025). Improved food image recognition by leveraging deep learning and data-driven methods with an application to Central Asian Food Scene. *Scientific Reports*, 15, 14043.
   - Thames, Q., et al. (2021). Nutrition5k: Towards automatic nutritional understanding of generic food. *CVPR*. GFSD combines the Central Asian Food Scenes Dataset with annotated Nutrition5k images.
 - Because of the dataset licence, the trained weights are for non-commercial use only.
